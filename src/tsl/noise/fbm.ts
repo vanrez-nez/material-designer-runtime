@@ -49,7 +49,10 @@ export function periodicFbm01(
         const roll = clamp(float(1).sub(smoothstep(0.2, 0.5, cpp)), 0, 1) as V;
         w = amp.mul(mix(float(1), roll, aa)) as V;
       }
-      If(w.lessThanEqual(0), () => Break());
+      // Block body: Break() already adds itself to the stack, and three r187+ emits a returned Break() again.
+      If(w.lessThanEqual(0), () => {
+        Break();
+      });
       sum.addAssign(w.mul(base(p, pxo, pyo)));
       ampSum.addAssign(w);
       amp.mulAssign(gain);
